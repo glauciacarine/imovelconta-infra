@@ -1,0 +1,9 @@
+.env
+*.db
+*.db.*
+*.sqlite
+*.gz
+backups/
+*.pem
+*.key
+.vscode/

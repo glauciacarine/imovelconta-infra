@@ -1,0 +1,16 @@
+# /etc/systemd/system/imovelconta.service
+
+[Unit]
+Description=ImovelConta - FastAPI
+After=network.target
+
+[Service]
+User=usuario
+WorkingDirectory=/home/usuario/imovelconta
+ExecStart=/home/usuario/imovelconta/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
