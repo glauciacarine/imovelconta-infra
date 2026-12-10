@@ -9,18 +9,16 @@ Já feito:
 - [x] Funcionando na rede local
 - [x] Backup automático no servidor e cópia diária para o notebook
 - [x] Limite de tentativas de login no Nginx
-
-Fazendo agora:
-
-- [ ] Versão de demonstração com dados fictícios, para poder mostrar sem expor dados reais
-- [ ] Domínio na Cloudflare
-- [ ] Cloudflare Tunnel, para acessar de fora sem abrir porta no roteador
-- [ ] HTTPS
+- [x] Domínio na Cloudflare
+- [x] Cloudflare Tunnel, sem abrir porta no roteador
+- [x] HTTPS
+- [x] Modo produção no `.env`
 
 Depois:
 
-- [ ] Trocar o ambiente para produção no `.env`
+- [ ] Versão de demonstração com dados fictícios, para mostrar o sistema sem expor dados reais
 - [ ] SSH só com chave, sem senha
 - [ ] fail2ban
-- [ ] Fixar o IP do servidor (o modem é da operadora e não tenho a senha)
+- [ ] Descobrir por que a conexão SSH cai às vezes (talvez economia de energia do Wi-Fi do servidor)
+- [ ] Ligar o servidor no cabo de rede
 - [ ] Deploy automático com GitHub Actions

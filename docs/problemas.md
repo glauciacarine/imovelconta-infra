@@ -78,6 +78,47 @@ sudo systemctl enable --now imovelconta
 
 Aprendi a diferença: `start` liga agora, `enable` faz ligar sozinho no boot. E que reiniciar o servidor é um bom teste para ver se tudo realmente sobe sozinho.
 
+## O SSH parou de conectar
+
+Fui enviar a chave SSH para o servidor e deu `Connection timed out`. O IP do servidor tinha mudado: o modem dá um IP novo de vez em quando. Descobri o novo com `hostname -I` direto no servidor.
+
+Tentei duas coisas para não depender do IP:
+
+- **Fixar o IP no modem:** não deu, porque o modem é da operadora e eles não passam a senha.
+- **Chamar o servidor pelo nome (`servidor-acer.local`) com o Avahi:** instalei o `avahi-daemon` e liberei a porta 5353/udp no UFW só para a rede local. Também mudei o perfil da rede no Windows para Privado. Mesmo assim, o notebook não encontrava o nome. Provavelmente o modem bloqueia esse tipo de anúncio no Wi-Fi.
+
+Deixei com o IP mesmo. Se mudar, o log da cópia de backups mostra `ERRO`, e eu atualizo o IP no script. O túnel da Cloudflare não depende do IP, então o site não é afetado.
+
+## "Senha incorreta" no sudo sem eu ter digitado nada
+
+O comando de instalação do `cloudflared` tem várias linhas. Colei tudo de uma vez, a primeira linha pediu a senha do `sudo`, e o terminal usou as linhas seguintes como se fossem a senha.
+
+A solução foi rodar `sudo -v` antes, digitar a senha, e só depois colar o bloco de comandos.
+
+## O túnel ficava em "activating"
+
+Depois de instalar o serviço do túnel, a conexão SSH caiu no meio do comando. O serviço ficou em `activating` sem nunca ficar `active`. No log:
+
+```bash
+sudo journalctl -u cloudflared -n 30 --no-pager
+```
+
+apareceu:
+
+```
+Failed to read token file: open /etc/cloudflared/token: no such file or directory
+```
+
+O `service install` tinha criado o serviço, mas a queda interrompeu antes de salvar o token. Ficou uma instalação pela metade, reiniciando sem parar.
+
+```bash
+sudo cloudflared service uninstall
+```
+
+e instalei de novo. Dessa vez entrei com `ssh -o ServerAliveInterval=15 ...`, que manda um sinal a cada 15 segundos para a conexão não cair, e esperei o comando terminar antes de digitar qualquer coisa.
+
+Aproveitei para trocar o token do túnel (**Rotate token** no painel), porque o antigo tinha aparecido inteiro num print do terminal.
+
 ## Comandos que mais usei
 
 ```bash
@@ -87,4 +128,6 @@ sudo journalctl -u imovelconta -n 30 --no-pager
 curl -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/docs
 sudo nginx -t
 sudo tail -n 20 /var/log/nginx/error.log
+systemctl is-active cloudflared
+sudo journalctl -u cloudflared -n 30 --no-pager
 ```
