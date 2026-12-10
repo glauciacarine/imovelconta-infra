@@ -52,6 +52,8 @@ crontab -e
 
 Usei a função de backup do próprio SQLite em vez de `cp`, porque assim a cópia sai inteira mesmo com a API rodando. O script também confere a integridade, compacta e apaga os backups com mais de 14 dias.
 
+Depois que o sistema passou a guardar os PDFs das contas (na pasta `arquivos/` do projeto), o mesmo script também compacta essa pasta num `imovelconta-arquivos-....tar.gz`. Antes disso, o backup cobria só o banco, e os PDFs não tinham cópia nenhuma.
+
 **No meu notebook**, o script [copiar-backups.ps1](../scripts/copiar-backups.ps1) busca esses backups pelo `scp` todo dia ao meio-dia, pelo Agendador de Tarefas do Windows. Se o notebook estiver desligado nesse horário, ele roda quando eu ligar. Assim, se o servidor tiver algum problema, os dados não se perdem.
 
 Para o notebook entrar no servidor sem pedir senha, criei uma chave SSH:

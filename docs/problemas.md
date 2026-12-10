@@ -119,6 +119,31 @@ e instalei de novo. Dessa vez entrei com `ssh -o ServerAliveInterval=15 ...`, qu
 
 Aproveitei para trocar o token do túnel (**Rotate token** no painel), porque o antigo tinha aparecido inteiro num print do terminal.
 
+## Página em branco depois de publicar uma versão nova
+
+Publiquei as telas novas e o site abriu em branco. No console do navegador (F12) apareceu:
+
+```
+Uncaught SyntaxError: Unexpected end of input   main-....js
+```
+
+Ou seja, o arquivo principal do Angular chegou cortado. O que aconteceu:
+
+1. Abri o site enquanto o `scp` ainda estava enviando os arquivos.
+2. A Cloudflare buscou o `main-....js` pela metade e guardou essa cópia em cache.
+3. Quando o envio terminou, o arquivo no servidor estava certo (conferi o tamanho com `ls -l`), mas a Cloudflare continuava entregando a cópia cortada.
+
+O que resolveu: **Caching → Configuration → Purge Everything** na Cloudflare, e **Ctrl + Shift + R** no navegador, que também tinha guardado a versão antiga.
+
+Para não acontecer de novo:
+- o script de publicação agora envia o `index.html` **por último**, então ele só aponta para os arquivos novos quando todos já chegaram;
+- o Nginx manda o navegador sempre conferir o `index.html` (`Cache-Control: no-cache`);
+- depois de publicar, faço o Purge Everything por garantia.
+
+## O administrador criado "sumiu"
+
+Criei um administrador testando no notebook e ele não aparecia no site. Não sumiu: o notebook e o servidor têm bancos separados. O de teste fica no notebook, e o de verdade, no servidor. O que é real eu faço pelo site.
+
 ## Comandos que mais usei
 
 ```bash

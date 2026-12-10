@@ -1,22 +1,25 @@
 #!/usr/bin/env bash
-# Backup do SQLite do ImovelConta.
-# Usei a função de backup do próprio sqlite3 (pelo Python) em vez de cp,
-# para a cópia sair inteira mesmo com a API rodando.
+# Backup do ImovelConta: o banco SQLite e os PDFs das contas.
+# Para o banco, usei a função de backup do próprio sqlite3 (pelo Python)
+# em vez de cp, para a cópia sair inteira mesmo com a API rodando.
 #
-# Uso: ./backup-banco.sh [banco] [pasta_destino]
+# Uso: ./backup-banco.sh [pasta_do_projeto] [pasta_destino]
 
 set -euo pipefail
 
-BANCO="${1:-$HOME/imovelconta/imovelconta.db}"
+PROJETO="${1:-$HOME/imovelconta}"
 DESTINO="${2:-$HOME/backups}"
+BANCO="$PROJETO/imovelconta.db"
 DIAS=14
+DATA="$(date +%Y%m%d-%H%M%S)"
 
 [ -f "$BANCO" ] || { echo "Banco não encontrado: $BANCO" >&2; exit 1; }
 
 mkdir -p "$DESTINO"
 chmod 700 "$DESTINO"
 
-ARQ="$DESTINO/imovelconta-$(date +%Y%m%d-%H%M%S).db"
+# ---------- Banco ----------
+ARQ="$DESTINO/imovelconta-$DATA.db"
 
 python3 - "$BANCO" "$ARQ" <<'PY'
 import sqlite3, sys
@@ -32,8 +35,15 @@ PY
 
 gzip "$ARQ"
 chmod 600 "$ARQ.gz"
+echo "Backup do banco: $ARQ.gz"
+
+# ---------- PDFs das contas ----------
+if [ -d "$PROJETO/arquivos" ]; then
+    PDFS="$DESTINO/imovelconta-arquivos-$DATA.tar.gz"
+    tar -czf "$PDFS" -C "$PROJETO" arquivos
+    chmod 600 "$PDFS"
+    echo "Backup dos PDFs: $PDFS"
+fi
 
 # apaga backups com mais de 14 dias
-find "$DESTINO" -name 'imovelconta-*.db.gz' -mtime +"$DIAS" -delete
-
-echo "Backup feito: $ARQ.gz"
+find "$DESTINO" \( -name 'imovelconta-*.db.gz' -o -name 'imovelconta-arquivos-*.tar.gz' \) -mtime +"$DIAS" -delete

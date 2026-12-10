@@ -13,6 +13,9 @@ Já feito:
 - [x] Cloudflare Tunnel, sem abrir porta no roteador
 - [x] HTTPS
 - [x] Modo produção no `.env`
+- [x] Backup dos PDFs das contas
+- [x] Endereço com www
+- [x] Cache do index.html e publicação com o index.html por último
 
 Depois:
 

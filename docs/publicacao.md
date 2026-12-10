@@ -51,9 +51,22 @@ No `.env` do servidor, troquei `AMBIENTE=desenvolvimento` por `AMBIENTE=producao
 
 Efeito colateral: pelo IP da rede local (`http://...`) a página abre, mas o login não funciona. Agora eu uso sempre o domínio, até em casa.
 
-## 5. Teste
+## 5. Endereço com www
+
+A primeira rota foi criada só para o domínio puro. Para `www` também funcionar:
+
+1. No túnel, adicionei outra rota: subdomínio `www`, mesmo serviço `http://localhost:80`. Isso cria o registro DNS do `www`.
+2. Em **Rules**, criei um redirecionamento do `www` para o domínio sem `www` (tem um modelo pronto, "Redirect from WWW to root"). Assim existe um endereço principal só.
+
+## 6. Teste
 
 Abri o domínio numa janela anônima e depois pelo celular, fora do Wi-Fi. A página abriu com o cadeado, e o login funcionou.
+
+## Publicando versões novas
+
+As telas são compiladas no notebook e enviadas com o script [publicar-frontend.ps1](../scripts/publicar-frontend.ps1), que manda o `index.html` por último. Depois faço **Caching → Configuration → Purge Everything** na Cloudflare. Veja em [problemas.md](problemas.md) o que aconteceu quando eu não fazia isso.
+
+A API é atualizada no servidor com `git pull`, `pip install -r requirements.txt` e `systemctl restart imovelconta`, nessa ordem.
 
 ## Limite de login com a Cloudflare
 

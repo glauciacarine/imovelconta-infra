@@ -44,6 +44,13 @@ O `nginx -t` me salvou mais de uma vez. Ele testa a configuração antes de apli
 
 O `try_files ... /index.html` é necessário porque o Angular controla as rotas no navegador. Sem ele, se você recarregar a página em `/apartamentos`, por exemplo, o Nginx procura um arquivo com esse nome e devolve 404.
 
+## Cache e tamanho de upload
+
+Duas coisas que acrescentei depois:
+
+- `client_max_body_size 10m`: o Nginx recusa uploads acima de 1 MB por padrão, e os PDFs das contas passam disso.
+- `Cache-Control: no-cache` no `index.html`: o navegador sempre confere se a página principal mudou. Os `.js` e `.css` podem ficar em cache à vontade, porque o Angular muda o nome deles a cada versão.
+
 ## Limite de tentativas de login
 
 Antes de colocar na internet, adicionei um limite no Nginx para ninguém ficar testando senhas: 5 tentativas seguidas por IP e, depois disso, uma a cada 12 segundos. Quem passa do limite recebe o código 429.
