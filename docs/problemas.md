@@ -62,10 +62,27 @@ Antes de mexer no código, fui verificando por partes:
 
 O banco do servidor tinha sido criado vazio no clone. Fiz a migração descrita em [banco.md](banco.md), e o login funcionou.
 
+## A API não subia depois de reiniciar o servidor
+
+Desliguei o servidor à noite e, quando liguei no dia seguinte, o Nginx estava `active`, mas a API estava `inactive`.
+
+```bash
+systemctl is-enabled imovelconta
+```
+
+Deu `disabled`. Lá no começo, quando o serviço estava com erro, eu tinha desativado ele com `disable --now` para não ficar tentando subir. Depois que corrigi o erro, passei a ligar a API com `start` e `restart`, mas nunca refiz o `enable`. Então ela funcionava enquanto o servidor estava ligado, mas não voltava sozinha depois de reiniciar.
+
+```bash
+sudo systemctl enable --now imovelconta
+```
+
+Aprendi a diferença: `start` liga agora, `enable` faz ligar sozinho no boot. E que reiniciar o servidor é um bom teste para ver se tudo realmente sobe sozinho.
+
 ## Comandos que mais usei
 
 ```bash
 systemctl status imovelconta
+systemctl is-enabled imovelconta
 sudo journalctl -u imovelconta -n 30 --no-pager
 curl -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/docs
 sudo nginx -t

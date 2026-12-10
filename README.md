@@ -42,6 +42,6 @@ flowchart LR
   - [problemas.md](docs/problemas.md): os erros que apareceram e como resolvi
   - [proximos-passos.md](docs/proximos-passos.md)
 - `config/` tem os arquivos de configuração do Nginx e do systemd que estou usando
-- `scripts/` tem um script para publicar o front-end e outro para fazer backup do banco
+- `scripts/` tem os scripts de publicar o front-end, fazer o backup do banco no servidor e copiar os backups para o notebook
 
 Troquei usuário, IPs e caminhos pessoais por exemplos genéricos. Senhas, `.env` e banco de dados não ficam neste repositório.

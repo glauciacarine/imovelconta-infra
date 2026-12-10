@@ -38,4 +38,36 @@ sudo systemctl start imovelconta
 
 ## Backup
 
-Fiz o script [backup-banco.sh](../scripts/backup-banco.sh). Ainda falta agendar no cron.
+Como agora o sistema tem dados reais, deixei o backup automático e em dois lugares.
+
+**No servidor**, o script [backup-banco.sh](../scripts/backup-banco.sh) roda todo dia às 3h pelo `cron`:
+
+```bash
+crontab -e
+```
+
+```
+0 3 * * * /home/usuario/imovelconta-infra/scripts/backup-banco.sh >> /home/usuario/backups/backup.log 2>&1
+```
+
+Usei a função de backup do próprio SQLite em vez de `cp`, porque assim a cópia sai inteira mesmo com a API rodando. O script também confere a integridade, compacta e apaga os backups com mais de 14 dias.
+
+**No meu notebook**, o script [copiar-backups.ps1](../scripts/copiar-backups.ps1) busca esses backups pelo `scp` todo dia ao meio-dia, pelo Agendador de Tarefas do Windows. Se o notebook estiver desligado nesse horário, ele roda quando eu ligar. Assim, se o servidor tiver algum problema, os dados não se perdem.
+
+Para o notebook entrar no servidor sem pedir senha, criei uma chave SSH:
+
+```powershell
+ssh-keygen -t ed25519
+type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh usuario@ip-do-servidor "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+```
+
+E o agendamento no Windows:
+
+```powershell
+$acao = New-ScheduledTaskAction -Execute "powershell.exe" -Argument '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "C:\caminho\copiar-backups.ps1"'
+$quando = New-ScheduledTaskTrigger -Daily -At 12:00
+$opcoes = New-ScheduledTaskSettingsSet -StartWhenAvailable
+Register-ScheduledTask -TaskName "Backup ImovelConta" -Action $acao -Trigger $quando -Settings $opcoes
+```
+
+Os backups nunca vão para o GitHub, porque têm dados pessoais.
