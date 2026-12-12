@@ -26,20 +26,28 @@ else
     echo "==> Bibliotecas sem mudança"
 fi
 
-echo "==> Reiniciando o serviço (pode pedir a senha do sudo)"
+echo "==> Reiniciando o serviço"
 sudo systemctl restart imovelconta
-sleep 3
 
-if ! systemctl is-active --quiet imovelconta; then
-    echo "ERRO: o serviço não subiu. Últimas linhas do log:" >&2
-    sudo journalctl -u imovelconta -n 30 --no-pager >&2
-    exit 1
-fi
+# O servidor é um notebook antigo: a API pode levar vários segundos para subir.
+# Testa a cada segundo, por até 30 segundos. Ela está no ar quando responde 401
+# (precisa de login) nesta rota.
+echo "==> Esperando a API responder"
+codigo="000"
+for _ in $(seq 1 30); do
+    codigo="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/auth/eu || true)"
+    if [ "$codigo" = "401" ] || [ "$codigo" = "200" ]; then
+        break
+    fi
+    sleep 1
+done
 
-# A API está no ar se responde 401 (precisa de login) nesta rota
-codigo="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/auth/eu)"
 if [ "$codigo" != "401" ] && [ "$codigo" != "200" ]; then
-    echo "ERRO: a API respondeu $codigo em vez de 401." >&2
+    echo "ERRO: a API não respondeu em 30 segundos (último código: $codigo)." >&2
+    if ! systemctl is-active --quiet imovelconta; then
+        echo "O serviço não está rodando. Últimas linhas do log:" >&2
+        sudo journalctl -u imovelconta -n 30 --no-pager >&2
+    fi
     exit 1
 fi
 

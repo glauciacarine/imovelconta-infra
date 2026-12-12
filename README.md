@@ -44,9 +44,11 @@ flowchart LR
   - [nginx-angular.md](docs/nginx-angular.md): Nginx e publicação do front-end
   - [banco.md](docs/banco.md): migração do banco SQLite e backups
   - [publicacao.md](docs/publicacao.md): domínio, túnel da Cloudflare e HTTPS
+  - [publicar-com-um-comando.md](docs/publicar-com-um-comando.md): publicar uma versão nova com um comando só
+  - [monitoramento.md](docs/monitoramento.md): aviso por e-mail se o site cair
   - [problemas.md](docs/problemas.md): os erros que apareceram e como resolvi
   - [proximos-passos.md](docs/proximos-passos.md)
 - `config/` tem os arquivos de configuração do Nginx e do systemd que estou usando
-- `scripts/` tem os scripts de publicar o front-end, fazer o backup do banco no servidor e copiar os backups para o notebook
+- `scripts/` tem os scripts de publicar uma versão nova (tudo de uma vez ou só o front-end), atualizar o servidor, fazer o backup do banco e copiar os backups para o notebook
 
 Troquei usuário, IPs e caminhos pessoais por exemplos genéricos. Senhas, `.env` e banco de dados não ficam neste repositório.

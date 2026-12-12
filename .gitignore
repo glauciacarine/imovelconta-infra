@@ -7,3 +7,6 @@ backups/
 *.pem
 *.key
 .vscode/
+
+# Configuração local do publicar.ps1 (tem o token da Cloudflare)
+scripts/config.ps1
